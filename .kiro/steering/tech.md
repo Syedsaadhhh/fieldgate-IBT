@@ -1,0 +1,9 @@
+# Run 1 engineering rules
+
+- Target Ubuntu 24.04 on WarpStations for builds and tests. Windows is the editor. Verify persistence and run `scripts/doctor.sh` for SDP variables, qcc version, CMake ≥ 3.16, QEMU, KVM availability, Git and Python 3. Report failed prerequisites clearly and exit nonzero.
+- Source `~/qnx800/qnxsdp-env.sh` before every QNX build. Verify qcc/q++, CMake toolchains and `mkqnximage` locally. Target one QNX 8.0 QEMU guest, x86_64 first, aarch64le fallback. Keep long jobs in `tmux` and limit builds to `-j4`.
+- Check QNX APIs in `$QNX_TARGET/usr/include` and flags, policy and image syntax against installed help and documentation. Mark unresolved details TODO. Verify PGNs and use AgIsoStack++ codecs. Label any same-process VirtualCAN fallback explicitly. It cannot prove interprocess SocketCAN operation.
+- Keep decisions in portable C11 without QNX headers. Test with Linux GCC and `-Wall -Wextra -Werror`. Keep QNX adapters thin. After each implementation task, build, run its check and record commands and observed results in `docs/PROGRESS.md`.
+- **QNX Everywhere §4.6(i) project boundary.** Never produce, store or publish functional or performance evaluations of QNX, its kernel, io-sock or middleware. Never compare operating systems. Label every metric “FieldGate behaviour, own software”. Limit measurements to FieldGate outcomes, arbiter overruns and trigger-to-stop-entry latency.
+- License original code Apache-2.0. Pin AgIsoStack++ (MIT) and qnx/socketcan (Apache-2.0) as submodules. Disclose Experimental SocketCAN status in the README. Keep numbered AgIsoStack++ patches. Document dependencies in `THIRD_PARTY.md`.
+- Ignore and never commit credentials, licence files, SDP content, `$QNX_HOST` or `$QNX_TARGET` artifacts or generated images. Obtain prebuilt `mods-can.so` from the pinned dependency only. Never redistribute it in this repository.
