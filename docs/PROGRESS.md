@@ -1,0 +1,21 @@
+# FieldGate setup checkpoints
+
+## 2026-12-15 · Ubuntu 24.04.5 LTS, x86_64
+
+| Check | Result | Evidence |
+|---|---|---|
+| Persistent home | Passed | `cat ~/.station_marker` returned the original `2026-12-15T01:35:49+05:00` after a dashboard stop and start. `df -h /` reported 93 GB free. |
+| Build tools | Located | `which` found Git, gh, tmux, curl, Python 3, CMake and QEMU. |
+| Hardware acceleration | Passed startup | QEMU 8.2.2 entered its monitor with `-accel kvm` as the desktop user and exited successfully on `quit`. It warned that CPUID.80000001H:ECX.svm was unsupported. The test used no guest image. |
+| Guest networking | Host ready | A fresh group context could run `virsh -c qemu:///system net-list --all`. The default network was active, persistent and set to autostart. The original terminal still lacked libvirt permissions. |
+| Preflight fixtures | Passed locally | `bash scripts/test_doctor.sh` passed 11 mock cases under Git Bash. |
+
+To repeat the host checks after a fresh login, run these as the desktop user.
+
+```bash
+id
+echo quit | qemu-system-x86_64 -accel kvm -S -display none -monitor stdio
+virsh -c qemu:///system net-list --all
+```
+
+The Run 1 requirements are a draft. The QNX SDK, guest and application checks still require separate verification.
