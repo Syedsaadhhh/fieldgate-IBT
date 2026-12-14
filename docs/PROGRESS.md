@@ -9,6 +9,8 @@
 | Hardware acceleration | Passed startup | QEMU 8.2.2 entered its monitor with `-accel kvm` as the desktop user and exited successfully on `quit`. It warned that CPUID.80000001H:ECX.svm was unsupported. The test used no guest image. |
 | Guest networking | Host ready | A fresh group context could run `virsh -c qemu:///system net-list --all`. The default network was active, persistent and set to autostart. The original terminal still lacked libvirt permissions. |
 | Preflight fixtures | Passed locally | `bash scripts/test_doctor.sh` passed 11 mock cases under Git Bash. |
+| License assignment | Deployed | myQNX License Manager showed the SDP 8.0 Non-Commercial seat as Deployed to the signed-in account. Software Center activation on Ubuntu remains a separate check. |
+| Laptop key | Configured | The single Ed25519 fingerprint on the station matched the laptop. `authorized_keys` had mode 600 and a source restriction to the laptop's Tailscale IPv4. `bash scripts/test_authorize_laptop.sh` passed locally with disposable keys. |
 
 To repeat the host checks after a fresh login, run these as the desktop user.
 
