@@ -18,8 +18,8 @@ if [[ ! -e $HOME/.station_marker ]]; then
     date -Is > "$HOME/.station_marker"
 fi
 
-export DEBIAN_FRONTEND=noninteractive
-apt=(sudo --non-interactive --preserve-env=DEBIAN_FRONTEND apt-get -o Acquire::Retries=3 -o DPkg::Lock::Timeout=120)
+sudo -v
+apt=(sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o DPkg::Lock::Timeout=120)
 "${apt[@]}" update
 "${apt[@]}" install -y ca-certificates curl git gh build-essential cmake ninja-build pkg-config python3 tmux \
     qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients openssh-server
@@ -39,32 +39,12 @@ fi
 sudo -n usermod -aG kvm,libvirt "$USER"
 sudo -n systemctl enable --now tailscaled.service
 
-mkdir -p "$HOME/.ssh"
-chmod 700 "$HOME/.ssh"
-touch "$HOME/.ssh/authorized_keys"
-chmod 600 "$HOME/.ssh/authorized_keys"
-keys=$(curl -fsSL --retry 3 https://github.com/Syedsaadhhh.keys)
-key_count=0
-while IFS= read -r key; do
-    if [[ $key == ssh-ed25519\ * ]]; then
-        grep -qxF -- "$key" "$HOME/.ssh/authorized_keys" || printf '%s\n' "$key" >> "$HOME/.ssh/authorized_keys"
-        key_count=$((key_count + 1))
-    fi
-done <<< "$keys"
-if (( key_count == 0 )); then
-    echo 'No Ed25519 SSH keys found for the repository owner.' >&2
-    exit 1
+# Preserve the provider's SSH service and any existing access rules.
+if [[ -n ${LAPTOP_IP:-} && -n ${LAPTOP_FINGERPRINT:-} ]]; then
+    bash "$(dirname "$0")/authorize_laptop.sh" "$LAPTOP_IP" "$LAPTOP_FINGERPRINT"
+else
+    echo 'To enable laptop access, run bash scripts/authorize_laptop.sh <laptop-tailnet-ipv4> <SHA256:fingerprint>'
 fi
-
-# Tailnet traffic reaches the local SSH server; it need not listen on public interfaces.
-if [[ ! -f /etc/ssh/sshd_config.d/00-fieldgate-local.conf ]]; then
-    printf 'ListenAddress 127.0.0.1\n' | sudo -n tee /etc/ssh/sshd_config.d/00-fieldgate-local.conf >/dev/null
-    sudo -n /usr/sbin/sshd -t
-    sudo -n systemctl daemon-reload
-    sudo -n systemctl restart ssh.socket || sudo -n systemctl restart ssh.service
-fi
-sudo -n tailscale serve --bg --tcp=22 tcp://127.0.0.1:22 || \
-    echo 'After signing in, retry: sudo tailscale serve --bg --tcp=22 tcp://127.0.0.1:22'
 
 if [[ -c /dev/kvm ]]; then
     echo 'KVM device AVAILABLE. Log out and back in for group membership to apply.'
