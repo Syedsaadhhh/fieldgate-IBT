@@ -1,0 +1,8 @@
+/qnx800/
+/qnx-target/
+/.qnx/
+/.qnxlicense
+*.lic
+qnx-setup-*.run
+*.qcow2
+*.img
