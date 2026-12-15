@@ -6,6 +6,8 @@ FieldGate tests how a tractor responds to speed commands from a third-party impl
 
 [Try the console (replay of recorded runs)](https://syedsaadhhh.github.io/fieldgate-IBT/)
 
+[Demo video](docs/demo/fieldgate-demo.mp4) — a 39-second walkthrough recorded from the deployed console.
+
 The deployed console replays runs recorded on the QNX 8.0 guest. It does not connect to hardware.
 
 ## What is here
