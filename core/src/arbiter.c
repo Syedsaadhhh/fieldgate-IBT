@@ -213,6 +213,13 @@ fg_decision fg_arbiter_command(fg_arbiter *a, const fg_command *cmd)
         return reject(a, now_ms, FG_REASON_HEARTBEAT, cmd);
     }
 
+    /* An authorized, fresh command proves the sender is alive even when its
+     * value is rejected. Liveness must not be reported as a timeout. */
+    a->last_cmd_ms = now_ms;
+    a->implement_sa = cmd->sa;
+    a->have_seq = 1;
+    a->last_seq = cmd->seq;
+
     if (cmd->speed_kmh > a->cfg.max_speed_kmh) {
         a->rejects++;
         a->consecutive_overspeed++;
@@ -245,10 +252,6 @@ fg_decision fg_arbiter_command(fg_arbiter *a, const fg_command *cmd)
     }
 
     a->consecutive_overspeed = 0;
-    a->have_seq = 1;
-    a->last_seq = cmd->seq;
-    a->last_cmd_ms = now_ms;
-    a->implement_sa = cmd->sa;
     a->cmd_kmh = cmd->speed_kmh;
     a->direction = cmd->direction;
     a->target_kmh = (cmd->direction == 0) ? 0.0 : cmd->speed_kmh;

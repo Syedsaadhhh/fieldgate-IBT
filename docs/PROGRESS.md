@@ -1,6 +1,6 @@
 # FieldGate setup checkpoints
 
-**Current phase · P2, portable core verified on the host.** The Ubuntu checkout builds and tests the C11 decision core. The QNX compiler and guest have yet to be verified. See [open blockers](BLOCKERS.md) and [Run 1 decisions](DECISIONS.md).
+**Current phase · P3, host VirtualCAN harness verified.** The portable core, the upstream AgIsoStack++ suite and the N0/F1/F2/F3/F5/F6/F10 host smoke runs pass. The QNX compiler and guest have yet to be verified. See [open blockers](BLOCKERS.md) and [Run 1 decisions](DECISIONS.md).
 
 ## 2026-12-15 · Ubuntu 24.04.5 LTS, x86_64
 
@@ -39,6 +39,17 @@ virsh -c qemu:///system net-list --all
 | Log chain | Passed | Three appended records verified intact. Changing `AUTHORIZE` in record 2 made `fg_log_verify` fail at sequence 2. |
 
 The core result is host-only. QNX cross-compilation, the QNX guest, `fg-netd`, the campaign and the demo remain unverified.
+
+## 2026-12-15 · AgIsoStack++ host suite
+
+| Check | Result | Evidence |
+|---|---|---|
+| Upstream host build and tests | Passed | `cmake -B build/ais-host -S third_party/AgIsoStack-plus-plus -DBUILD_TESTING=ON -DBUILD_COVERAGE=OFF -GNinja && ninja -C build/ais-host -j4 && ctest --test-dir build/ais-host -j4 --output-on-failure` exited 0. CTest reported `100% tests passed, 0 tests failed out of 935` in 21.61 s. |
+| `fg-netd` host build | Passed | `cmake -B build/host -S . -GNinja -DCMAKE_BUILD_TYPE=Release && ninja -C build/host -j4` linked `fg-netd` and `fg-host-arbiter` from 71 targets with `CAN_DRIVER=VirtualCAN`. |
+| `fg-netd` VirtualCAN run | Passed | `fg-netd --fault N0 --duration-ms 5000 --binary | fg-host-arbiter --status-ms 0` decoded PGN 0xFD43 commands from NAME `0xa0008000afe00007`, entered ACTIVE, recorded 40 clamps and 0 false SAFE_STOPs. `FINAL state=ACTIVE`, 53 log events. |
+| Fault smoke, one run each | Passed | F1: `SAFE_STOP`/`OVERSPEED` at 2225 ms after 3 rejections. F2: stayed `ACTIVE` and clamped the step. F3: `SAFE_STOP`/`TIMEOUT` at 2224 ms. F5: `SAFE_STOP`/`NETD_DOWN` at 2000 ms. F6: `SAFE_STOP`/`UNAUTHORIZED`. F10: `SAFE_STOP`/`IDENTITY`. These are single smoke runs, not the ten-trial campaign. |
+
+The upstream suite is a host-only context result, not a QNX comparison. No QNX performance data is recorded.
 
 ## Run 1 review checkpoint
 

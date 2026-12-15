@@ -6,7 +6,7 @@ FieldGate is a simulation project for testing how a tractor responds to speed co
 
 ## Current state
 
-The repository contains build-station scripts, their tests and a draft Run 1 specification. The backend and guest demo are pending. No application or on-target test results are available yet.
+The repository contains build-station scripts, the v4 Run 1 requirements, a host-verified portable C11 core and the AgIsoStack++ submodule. The upstream AgIsoStack++ host suite passes 935 of 935 tests, and the VirtualCAN harness reproduces N0 and the F1/F2/F3/F5/F6/F10 host smoke cases. The QNX guest demo and the ten-trial campaign are pending. No QNX application or on-target test results are available yet.
 
 | Start here | What it covers |
 |---|---|
