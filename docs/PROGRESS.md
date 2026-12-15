@@ -1,5 +1,7 @@
 # FieldGate setup checkpoints
 
+**Current phase · P0, build station and requirements review.** The Ubuntu checkout is usable over SSH. The QNX compiler and guest have yet to be verified. See [open blockers](BLOCKERS.md) and the [Run 1 scope comparison](DECISIONS.md).
+
 ## 2026-12-15 · Ubuntu 24.04.5 LTS, x86_64
 
 | Check | Result | Evidence |
@@ -11,7 +13,11 @@
 | Preflight fixtures | Passed locally | `bash scripts/test_doctor.sh` passed 11 mock cases under Git Bash. |
 | License assignment | Deployed | myQNX License Manager showed the SDP 8.0 Non-Commercial seat as Deployed to the signed-in account. Software Center activation on Ubuntu remains a separate check. |
 | Linux installer | Verified on Windows | `bash scripts/verify_qsc.sh /e/fieldgate-setup/qnx-setup-2.0.4-202501021438-linux.run` matched the [published](https://www.qnx.com/download/feature.html?programid=79441) 104701288 bytes and MD5. The copy on E: also matched the original SHA-256. Keep this installer outside Git. |
-| Laptop key | Configured | The single Ed25519 fingerprint on the station matched the laptop. `authorized_keys` had mode 600 and a source restriction to the laptop's Tailscale IPv4. `bash scripts/test_authorize_laptop.sh` passed locally with disposable keys. |
+| Laptop access | Passed | The Ed25519 host fingerprint matched the Ubuntu console. `ssh -o BatchMode=yes warp 'id -un && hostname'` reached the intended user on `warpstation` with the dedicated key. Both authorized laptop keys are restricted to the laptop's Tailscale address. The key list has mode 600. |
+| Cloud checkout | Passed | Cloned the SHA-256-verified `main` bundle into `~/work/fieldgate`. `git fsck --no-dangling` passed. `git rev-parse HEAD` matched the private GitHub branch at `9fbe1c6` on initial import. |
+| Ubuntu setup tests | Passed | `bash scripts/test_authorize_laptop.sh`, `bash scripts/test_doctor.sh` (11 cases) and `bash scripts/test_verify_qsc.sh` passed. These tests use fixtures. |
+| Installer on Ubuntu | Passed | The transferred installer matched the Windows SHA-256. `bash scripts/verify_qsc.sh` verified its published size and MD5 on Ubuntu. The installer's `--check` passed. The installer reached the agreement screen in `tmux` session `fg-qsc`. |
+| Ubuntu preflight before SDK installation | Blocked | `bash scripts/doctor.sh` exited 1 with one missing prerequisite, `~/qnx800/qnxsdp-env.sh`. It found CMake 3.28.3, QEMU 8.2.2, Git 2.43.0, Python 3.12.3 and read/write access to `/dev/kvm`. |
 
 To repeat the host checks after a fresh login, run these as the desktop user.
 
