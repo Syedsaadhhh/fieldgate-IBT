@@ -431,13 +431,13 @@ int fg_arbiter_status_json(const fg_arbiter *a, uint64_t now_ms,
     n = snprintf(buf, len,
                  "{\"v\":1,\"t_ms\":%llu,\"state\":\"%s\","
                  "\"authorized_name\":\"0x%016llx\",\"implement_sa\":%u,"
-                 "\"cmd_kmh\":%.3f,\"tractor_kmh\":%.3f,"
+                 "\"cmd_kmh\":%.3f,\"setpoint_kmh\":%.3f,\"tractor_kmh\":%.3f,"
                  "\"last_cmd_age_ms\":%llu,\"rejects\":%d,\"clamps\":%d,"
                  "\"safe_stop_reason\":%s,\"netd_alive\":%s,\"log_seq\":%llu}",
                  (unsigned long long)now_ms, fg_state_name(a->state),
                  (unsigned long long)a->authorized_name,
                  (unsigned int)a->implement_sa,
-                 a->cmd_kmh, tractor_kmh,
+                 a->cmd_kmh, a->setpoint_kmh, tractor_kmh,
                  (unsigned long long)age, a->rejects, a->clamps,
                  reason, netd_alive ? "true" : "false",
                  (unsigned long long)log_seq);

@@ -2,13 +2,16 @@
 #include "fieldgate/link.h"
 #include "fieldgate/log.h"
 #include "fieldgate/state.h"
+#include "fieldgate/tractor.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -32,7 +35,36 @@ typedef struct {
     int log_open;
     int events;
     int quiet;
+    const char *status_path;
+    int ctl_fd;
+    char ctl_line[256];
+    size_t ctl_used;
+    fg_tractor tractor;
+    int have_tractor;
+    uint64_t last_step_ms;
 } app_state;
+
+static void write_status_file(const char *path, const char *json)
+{
+    char tmp[600];
+    FILE *fp;
+
+    if (path == NULL) {
+        return;
+    }
+    if (snprintf(tmp, sizeof(tmp), "%s.tmp", path) >= (int)sizeof(tmp)) {
+        return;
+    }
+    fp = fopen(tmp, "w");
+    if (fp == NULL) {
+        return;
+    }
+    fprintf(fp, "%s\n", json);
+    fclose(fp);
+    if (rename(tmp, path) != 0) {
+        remove(tmp);
+    }
+}
 
 static void on_event(void *ctx, const fg_event_record *ev)
 {
@@ -54,7 +86,8 @@ static void on_event(void *ctx, const fg_event_record *ev)
 }
 
 static void print_status(const fg_arbiter *a, uint64_t now_ms,
-                         const fg_log *log, const char *prefix)
+                         const fg_log *log, const char *prefix,
+                         const fg_tractor *tractor, const char *status_path)
 {
     fg_status_extras extras;
     char status[1024];
@@ -62,9 +95,11 @@ static void print_status(const fg_arbiter *a, uint64_t now_ms,
     memset(&extras, 0, sizeof(extras));
     extras.netd_alive = a->netd_alive;
     extras.log_seq = log->seq;
+    extras.tractor_kmh = tractor->speed_kmh;
     if (fg_arbiter_status_json(a, now_ms, &extras, status, sizeof(status)) == 0) {
         printf("%s %s\n", prefix, status);
         fflush(stdout);
+        write_status_file(status_path, status);
     }
 }
 
@@ -72,8 +107,89 @@ static void usage(const char *program)
 {
     fprintf(stderr,
             "usage: %s [--log PATH] [--config PATH] [--authorize auto|0xNAME]\n"
-            "          [--status-ms N] [--quiet] [--append]\n",
+            "          [--status-ms N] [--status-file PATH] [--ctl PATH]\n"
+            "          [--quiet] [--append]\n",
             program);
+}
+
+static void handle_ctl_line(app_state *app, fg_arbiter *arbiter, uint64_t now)
+{
+    char *line = app->ctl_line;
+    char *arg;
+
+    while (*line == ' ') line++;
+    if (line[0] == '\0') {
+        return;
+    }
+    arg = strchr(line, ' ');
+    if (arg != NULL) {
+        *arg++ = '\0';
+        while (*arg == ' ') arg++;
+    }
+
+    if (strcmp(line, "status") == 0) {
+        print_status(arbiter, now, &app->log, "STATUS", &app->tractor, app->status_path);
+        printf("CTL OK status\n");
+    } else if (strcmp(line, "authorize") == 0 && arg != NULL) {
+        char *end = NULL;
+        unsigned long long name = strtoull(arg, &end, 0);
+        if (end != arg && *end == '\0' &&
+            fg_arbiter_authorize(arbiter, (uint64_t)name, now) == 0) {
+            printf("CTL OK authorize 0x%016llx\n", name);
+        } else {
+            printf("CTL ERR authorize\n");
+        }
+    } else if (strcmp(line, "reset") == 0) {
+        if (fg_arbiter_reset(arbiter, now, arg != NULL ? arg : "operator") == 0) {
+            printf("CTL OK reset\n");
+        } else {
+            printf("CTL ERR reset state=%s reason=%s\n",
+                   fg_state_name(arbiter->state),
+                   fg_reason_name(arbiter->safe_stop_reason));
+        }
+    } else if (strcmp(line, "disarm") == 0) {
+        printf(fg_arbiter_disarm(arbiter, now) == 0 ? "CTL OK disarm\n" : "CTL ERR disarm\n");
+    } else if (strcmp(line, "estop") == 0) {
+        printf(fg_arbiter_estop(arbiter, now) == 0 ? "CTL OK estop\n" : "CTL ERR estop\n");
+    } else if (strcmp(line, "poke-denied") == 0) {
+        fg_arbiter_poke_denied(arbiter, now, arg != NULL ? arg : "rogue");
+        printf("CTL OK poke-denied\n");
+    } else if (strcmp(line, "verify") == 0 && arg != NULL) {
+        uint64_t bad = 0;
+        char err[256];
+        if (fg_log_verify(arg, &bad, err, sizeof(err)) == 0) {
+            printf("CTL OK verify records=%llu\n", (unsigned long long)app->log.seq);
+        } else {
+            printf("CTL ERR verify seq=%llu %s\n", (unsigned long long)bad, err);
+        }
+    } else {
+        printf("CTL ERR unknown\n");
+    }
+    fflush(stdout);
+}
+
+static void read_ctl(app_state *app, fg_arbiter *arbiter, uint64_t now)
+{
+    char buffer[256];
+    ssize_t got;
+
+    if (app->ctl_fd < 0) {
+        return;
+    }
+    got = read(app->ctl_fd, buffer, sizeof(buffer));
+    if (got <= 0) {
+        return;
+    }
+    for (ssize_t i = 0; i < got; i++) {
+        char ch = buffer[i];
+        if (ch == '\n' || ch == '\r') {
+            app->ctl_line[app->ctl_used] = '\0';
+            handle_ctl_line(app, arbiter, now);
+            app->ctl_used = 0;
+        } else if (app->ctl_used + 1 < sizeof(app->ctl_line)) {
+            app->ctl_line[app->ctl_used++] = ch;
+        }
+    }
 }
 
 int main(int argc, char **argv)
@@ -81,6 +197,8 @@ int main(int argc, char **argv)
     const char *log_path = "/tmp/fieldgate-host/log.jsonl";
     const char *config_path = NULL;
     const char *authorize = "auto";
+    const char *status_path = NULL;
+    const char *ctl_path = NULL;
     int status_ms = 500;
     int append = 0;
     int quiet = 0;
@@ -106,6 +224,10 @@ int main(int argc, char **argv)
             authorize = argv[++i];
         } else if (strcmp(argv[i], "--status-ms") == 0 && i + 1 < argc) {
             status_ms = atoi(argv[++i]);
+        } else if (strcmp(argv[i], "--status-file") == 0 && i + 1 < argc) {
+            status_path = argv[++i];
+        } else if (strcmp(argv[i], "--ctl") == 0 && i + 1 < argc) {
+            ctl_path = argv[++i];
         } else if (strcmp(argv[i], "--quiet") == 0) {
             quiet = 1;
         } else if (strcmp(argv[i], "--append") == 0) {
@@ -127,6 +249,8 @@ int main(int argc, char **argv)
 
     memset(&app, 0, sizeof(app));
     app.quiet = quiet;
+    app.status_path = status_path;
+    app.ctl_fd = -1;
     if (!append) {
         remove(log_path);
     }
@@ -136,19 +260,39 @@ int main(int argc, char **argv)
     }
     app.log_open = 1;
 
+    if (ctl_path != NULL) {
+        remove(ctl_path);
+        if (mkfifo(ctl_path, 0600) != 0) {
+            fprintf(stderr, "FGHOST ctl: cannot create %s: %s\n", ctl_path, strerror(errno));
+            return 1;
+        }
+        app.ctl_fd = open(ctl_path, O_RDONLY | O_NONBLOCK);
+        if (app.ctl_fd < 0) {
+            fprintf(stderr, "FGHOST ctl: cannot open %s: %s\n", ctl_path, strerror(errno));
+            return 1;
+        }
+    }
+
     signal(SIGINT, handle_signal);
     signal(SIGTERM, handle_signal);
 
     while (!stop_requested) {
-        struct pollfd pfd;
+        struct pollfd pfds[2];
+        nfds_t count = 1;
         int ready;
 
-        pfd.fd = STDIN_FILENO;
-        pfd.events = POLLIN;
-        pfd.revents = 0;
-        ready = poll(&pfd, 1, 10);
+        pfds[0].fd = STDIN_FILENO;
+        pfds[0].events = POLLIN;
+        pfds[0].revents = 0;
+        if (app.ctl_fd >= 0) {
+            pfds[1].fd = app.ctl_fd;
+            pfds[1].events = POLLIN;
+            pfds[1].revents = 0;
+            count = 2;
+        }
+        ready = poll(pfds, count, 10);
 
-        if (ready > 0 && (pfd.revents & (POLLIN | POLLHUP))) {
+        if (ready > 0 && (pfds[0].revents & (POLLIN | POLLHUP))) {
             ssize_t got = read(STDIN_FILENO, buffer + used, sizeof(buffer) - used);
             if (got <= 0) {
                 break;
@@ -171,6 +315,9 @@ int main(int argc, char **argv)
                     fg_arbiter_init(&arbiter, &cfg, base_fg);
                     fg_arbiter_set_event_cb(&arbiter, on_event, &app);
                     fg_arbiter_tick(&arbiter, base_fg);
+                    fg_tractor_init(&app.tractor, cfg.max_ramp_kmh_per_s);
+                    app.have_tractor = 1;
+                    app.last_step_ms = base_fg;
                     initialized = 1;
                     if (strcmp(authorize, "auto") != 0) {
                         uint64_t name = strtoull(authorize, NULL, 0);
@@ -182,6 +329,11 @@ int main(int argc, char **argv)
                 now_fg = message.recv_ms;
                 if (now_fg > base_fg + (mono_ms() - base_wall) + 50) {
                     now_fg = base_fg + (mono_ms() - base_wall);
+                }
+                if (now_fg > app.last_step_ms) {
+                    fg_tractor_step(&app.tractor, fg_arbiter_setpoint(&arbiter),
+                                    (int)(now_fg - app.last_step_ms));
+                    app.last_step_ms = now_fg;
                 }
                 fg_arbiter_tick(&arbiter, now_fg);
 
@@ -209,7 +361,8 @@ int main(int argc, char **argv)
                     command.hb_seq = message.hb_seq;
                     decision = fg_arbiter_command(&arbiter, &command);
                     if (!quiet) {
-                        printf("DECISION %s reason=%s applied=%.3f state=%s\n",
+                        printf("DECISION t_ms=%llu %s reason=%s applied=%.3f state=%s\n",
+                               (unsigned long long)now_fg,
                                decision.kind == FG_DEC_ACCEPT ? "ACCEPT" :
                                decision.kind == FG_DEC_CLAMP ? "CLAMP" : "REJECT",
                                fg_reason_name(decision.reason), decision.applied_kmh,
@@ -229,11 +382,20 @@ int main(int argc, char **argv)
             }
         }
 
+        if (ready > 0 && count == 2 && (pfds[1].revents & POLLIN) && initialized) {
+            read_ctl(&app, &arbiter, base_fg + (mono_ms() - base_wall));
+        }
+
         if (initialized) {
             uint64_t now_fg = base_fg + (mono_ms() - base_wall);
+            if (now_fg > app.last_step_ms) {
+                fg_tractor_step(&app.tractor, fg_arbiter_setpoint(&arbiter),
+                                (int)(now_fg - app.last_step_ms));
+                app.last_step_ms = now_fg;
+            }
             fg_arbiter_tick(&arbiter, now_fg);
             if (status_ms > 0 && now_fg - last_status >= (uint64_t)status_ms) {
-                print_status(&arbiter, now_fg, &app.log, "STATUS");
+                print_status(&arbiter, now_fg, &app.log, "STATUS", &app.tractor, status_path);
                 last_status = now_fg;
             }
         }
@@ -242,10 +404,11 @@ int main(int argc, char **argv)
     if (initialized) {
         uint64_t now_fg = base_fg + (mono_ms() - base_wall);
         fg_arbiter_tick(&arbiter, now_fg);
+        fg_tractor_step(&app.tractor, fg_arbiter_setpoint(&arbiter), 0);
         if (!graceful) {
             fg_arbiter_netd_down(&arbiter, now_fg);
         }
-        print_status(&arbiter, now_fg, &app.log, "STATUS");
+        print_status(&arbiter, now_fg, &app.log, "STATUS", &app.tractor, status_path);
         printf("FINAL state=%s reason=%s events=%d log_seq=%llu\n",
                fg_state_name(arbiter.state),
                fg_reason_name(arbiter.safe_stop_reason),
@@ -257,6 +420,9 @@ int main(int argc, char **argv)
 
     if (app.log_open) {
         fg_log_close(&app.log);
+    }
+    if (app.ctl_fd >= 0) {
+        close(app.ctl_fd);
     }
     return 0;
 }

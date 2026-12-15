@@ -1,0 +1,76 @@
+{
+  "recordings": [
+    {
+      "id": "baler-cycle",
+      "source": "host",
+      "file": "baler-cycle.host.jsonl",
+      "recorded_at": "2026-12-15T10:38:37Z",
+      "duration_ms": 26000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "baler-goes-silent",
+      "source": "host",
+      "file": "baler-goes-silent.host.jsonl",
+      "recorded_at": "2026-12-15T10:38:50Z",
+      "duration_ms": 12000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "stack-crash",
+      "source": "host",
+      "file": "stack-crash.host.jsonl",
+      "recorded_at": "2026-12-15T10:38:57Z",
+      "duration_ms": 12000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "stranger-on-bus",
+      "source": "host",
+      "file": "stranger-on-bus.host.jsonl",
+      "recorded_at": "2026-12-15T10:39:10Z",
+      "duration_ms": 12000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "address-hijack",
+      "source": "host",
+      "file": "address-hijack.host.jsonl",
+      "recorded_at": "2026-12-15T10:39:23Z",
+      "duration_ms": 12000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "overspeed",
+      "source": "host",
+      "file": "overspeed.host.jsonl",
+      "recorded_at": "2026-12-15T10:39:36Z",
+      "duration_ms": 12000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "rogue-process",
+      "source": "host",
+      "file": "rogue-process.host.jsonl",
+      "recorded_at": "2026-12-15T10:39:47Z",
+      "duration_ms": 10000,
+      "commit": "unknown",
+      "tamper_seq": null
+    },
+    {
+      "id": "log-tamper",
+      "source": "host",
+      "file": "log-tamper.host.jsonl",
+      "recorded_at": "2026-12-15T10:40:00Z",
+      "duration_ms": 12000,
+      "commit": "unknown",
+      "tamper_seq": 61
+    }
+  ]
+}

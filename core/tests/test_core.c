@@ -413,6 +413,7 @@ static void test_status_json(void)
           "status json builds");
     CHECK(strstr(buf, "\"v\":1") != NULL, "status version");
     CHECK(strstr(buf, "\"state\":\"ACTIVE\"") != NULL, "status state");
+    CHECK(strstr(buf, "\"setpoint_kmh\":") != NULL, "status setpoint");
     CHECK(strstr(buf, "\"tractor_kmh\":2.500") != NULL, "status tractor");
     CHECK(strstr(buf, "\"log_seq\":7") != NULL, "status log seq");
     CHECK(strstr(buf, "\"safe_stop_reason\":null") != NULL, "status null reason");

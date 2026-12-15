@@ -111,6 +111,7 @@ int direction_to_core(isobus::MachineDirection direction)
 struct Options {
     std::string fault = "N0";
     int duration_ms = 6000;
+    int trigger_ms = 2000;
     bool binary = false;
     bool quiet = false;
 };
@@ -123,13 +124,15 @@ Options parse_options(int argc, char **argv)
             options.fault = argv[++i];
         } else if (std::strcmp(argv[i], "--duration-ms") == 0 && i + 1 < argc) {
             options.duration_ms = std::atoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--trigger-ms") == 0 && i + 1 < argc) {
+            options.trigger_ms = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--binary") == 0) {
             options.binary = true;
         } else if (std::strcmp(argv[i], "--quiet") == 0) {
             options.quiet = true;
         } else {
-            std::fprintf(stderr, "usage: %s [--fault N0|F1|F2|F3|F5|F6|F10] "
-                                 "[--duration-ms N] [--binary] [--quiet]\n",
+            std::fprintf(stderr, "usage: %s [--fault N0|F1|F2|F3|F5|F6|F10|baler] "
+                                 "[--duration-ms N] [--trigger-ms N] [--binary] [--quiet]\n",
                          argv[0]);
             std::exit(2);
         }
@@ -196,6 +199,31 @@ void emit_identity(std::uint64_t old_name, std::uint64_t new_name,
 void sleep_ms(int milliseconds)
 {
     std::this_thread::sleep_for(std::chrono::milliseconds(milliseconds));
+}
+
+double baler_profile(std::uint64_t elapsed)
+{
+    if (elapsed < 1000) {
+        return 0.0;
+    }
+    if (elapsed < 6000) {
+        std::uint64_t step = (elapsed - 1000) / 1000;
+        return std::min(10.0, 2.0 * static_cast<double>(step + 1));
+    }
+    if (elapsed < 12000) {
+        return 10.0;
+    }
+    if (elapsed < 16000) {
+        return 6.0;
+    }
+    if (elapsed < 21000) {
+        return 0.0;
+    }
+    if (elapsed < 26000) {
+        std::uint64_t step = (elapsed - 21000) / 1000;
+        return std::min(10.0, 2.0 * static_cast<double>(step + 1));
+    }
+    return 10.0;
 }
 
 } // namespace
@@ -277,10 +305,11 @@ int main(int argc, char **argv)
         }
 
         double requested_kmh = 0.0;
-        const bool after_trigger = elapsed >= 2000;
+        const bool after_trigger = elapsed >= static_cast<std::uint64_t>(options.trigger_ms);
 
-        if (options.fault == "N0") {
-            requested_kmh = std::min(8.0, static_cast<double>(elapsed) / 1000.0 * 2.0);
+        if (options.fault == "N0" || options.fault == "baler") {
+            requested_kmh = options.fault == "baler" ? baler_profile(elapsed)
+                                                     : std::min(8.0, static_cast<double>(elapsed) / 1000.0 * 2.0);
         } else if (options.fault == "F1") {
             requested_kmh = after_trigger ? 20.0 : 5.0;
         } else if (options.fault == "F2") {
