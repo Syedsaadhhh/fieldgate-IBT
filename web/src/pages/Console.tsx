@@ -11,6 +11,7 @@ import { InterventionLog } from "../components/InterventionLog";
 import { ScenarioDrawer } from "../components/ScenarioDrawer";
 import { ResetDialog } from "../components/ResetDialog";
 import { api } from "../lib/data";
+import { isStale, STALE_POLL_MS } from "../lib/staleness";
 
 export function ConsolePage({
   drawerOpen,
@@ -287,10 +288,10 @@ function useLiveBridge(enabled: boolean) {
 
     const stale = window.setInterval(() => {
       const state = useConsole.getState();
-      if (state.connection === "live" && Date.now() - state.lastStatusAt > 1000) {
+      if (state.connection === "live" && isStale(state.lastStatusAt, Date.now())) {
         state.setConnection("stale");
       }
-    }, 400);
+    }, STALE_POLL_MS);
 
     return () => {
       closed = true;
