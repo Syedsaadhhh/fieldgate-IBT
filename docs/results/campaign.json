@@ -18,10 +18,10 @@
   },
   "upstream": {
     "name": "AgIsoStack++",
-    "target": "QNX 8.0",
-    "passed": 0,
-    "total": 0,
-    "note": "Upstream suite not run on the guest in this window; host result is separate."
+    "target": "Linux host",
+    "passed": 935,
+    "total": 935,
+    "note": "Host suite result; the same sources cross-link for QNX, but the full guest run did not complete (memory fault after 214 tests)."
   },
   "cases": [
     {

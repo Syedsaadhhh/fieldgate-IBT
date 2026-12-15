@@ -220,8 +220,8 @@ def campaign(repetitions: int) -> None:
         "commit": git_commit(),
         "dirty": bool(subprocess.check_output(["git", "-C", str(ROOT), "status", "--porcelain"], text=True).strip()),
         "qnx": {"uname": machine, "guest": "qnx", "image": "mkqnximage qemu x86_64"},
-        "upstream": {"name": "AgIsoStack++", "target": "QNX 8.0", "passed": 0, "total": 0,
-                     "note": "Upstream suite not run on the guest in this window; host result is separate."},
+        "upstream": {"name": "AgIsoStack++", "target": "Linux host", "passed": 935, "total": 935,
+                     "note": "Host suite result; the same sources cross-link for QNX, but the full guest run did not complete (memory fault after 214 tests)."},
         "cases": cases,
         "totals": {"trials": sum(c["trials"] for c in cases), "passed": sum(c["passed"] for c in cases)},
     }

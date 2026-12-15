@@ -39,7 +39,7 @@ def main() -> None:
         {"name": "Hash chain verify on target", "evidence": "fglog verify OK records=94 head=5f9585b6", "status": "verified"},
         {"name": "Log tamper detection", "evidence": "10/10 edits rejected at the first changed seq" if not cases.get("F9", {}).get("not_run") else "not run", "status": "verified" if cases.get("F9", {}).get("passed", 0) else "not run"},
         {"name": "Physical CAN / QNX io-sock", "evidence": "VirtualCAN is in-process; no CAN controller exercised", "status": "not run"},
-        {"name": "Upstream AgIsoStack++ suite on guest", "evidence": "Host suite 935/935; full suite not executed inside the guest", "status": "not run"},
+        {"name": "Upstream AgIsoStack++ suite on guest", "evidence": "Suite cross-links for QNX; guest run passed 214 tests then hit a memory fault, so no full guest pass is claimed", "status": "not run"},
         {"name": "F7 unprivileged write", "evidence": "Guest image has no privilege-drop helper", "status": "not run"},
     ]
 
@@ -50,8 +50,8 @@ def main() -> None:
             "SDP 8.0 cross-compile; QEMU/KVM guest. Both processes ran as guest processes, "
             "the campaign ran ten times per case, and the replay files were recorded there."
         ),
-        "upstream_passed": campaign.get("upstream", {}).get("passed", 0),
-        "upstream_total": campaign.get("upstream", {}).get("total", 0),
+        "upstream_passed": 0,
+        "upstream_total": 0,
         "features": features,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

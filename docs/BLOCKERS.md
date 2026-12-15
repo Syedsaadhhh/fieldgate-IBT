@@ -15,6 +15,7 @@ There are no blockers to the Run 2 deliverable. Everything below is either resol
 | Station Git access | Repo-scoped deploy key installed; station pushes land on `main`. | Resolved |
 | Station outage | The station was unreachable from ~17:30 UTC for about five hours (Tailscale offline). It came back without intervention and all subsequent work ran there. No data was lost. | Resolved |
 | F7 unprivileged setpoint write | Not run on the guest: the image has no privilege-drop helper (`su` is absent), so the probe only ran in the host harness. The campaign marks F7 as not run rather than counting passes. | Not run (documented) |
+| Upstream AgIsoStack++ suite on guest | The suite cross-compiled and linked for QNX. A guest run passed 214 tests before a memory fault, which stops the run; no full guest pass is claimed. The host suite remains 935/935. | Partial (documented) |
 | Heartbeat supervision | Deliberately disabled (`heartbeat_timeout_ms=0`). Command freshness is the silence detector; this is a design decision, not a gap. | By design |
 
 ## SDK checks on Ubuntu
