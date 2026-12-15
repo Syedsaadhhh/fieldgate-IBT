@@ -31,3 +31,5 @@ qnx_env.ini
 *.pem
 *.key
 /.hackathon/brain/
+/web/test-results/
+/web/playwright-report/
