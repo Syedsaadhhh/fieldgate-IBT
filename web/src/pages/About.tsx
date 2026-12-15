@@ -127,9 +127,9 @@ export function AboutPage() {
         <ul>
           <li>Simulation only. Not a safety-certified product. Not AEF TIM certified.</li>
           <li>No physical tractor, CAN controller or ISOBUS segment was actuated.</li>
-          <li>VirtualCAN is an in-process simulation; it does not exercise QNX io-sock.</li>
-          <li>Host-harness numbers are FieldGate's own behaviour on Linux. They are not QNX performance measurements or OS comparisons.</li>
-          <li>The QNX target design is shown, not claimed as verified in this build.</li>
+          <li>VirtualCAN is an in-process simulation; it does not exercise QNX io-sock or a physical CAN controller.</li>
+          <li>The campaign numbers are FieldGate's own behaviour on the QNX guest. They are not a physical-CAN measurement or an OS comparison.</li>
+          <li>QNX is verified only to the extent shown on the evidence page: guest processes, the campaign rows marked verified, and the rows still marked not run.</li>
           <li>No AI features and no generated data in the shipped console. Recordings come from the harness run that produced them.</li>
         </ul>
       </section>

@@ -21,7 +21,7 @@ The deployed console replays runs recorded on the QNX 8.0 guest. It does not con
 ## Evidence
 
 - QNX 8.0 bring-up: both processes visible in `pidin`, ACTIVE at 10.001 km/h, 94 chained records, `fglog verify` OK. See [docs/results/qnx_bringup.txt](docs/results/qnx_bringup.txt).
-- Ten-trial campaign on the guest: [docs/results/campaign.json](docs/results/campaign.json) and [campaign.csv](docs/results/campaign.csv).
+- Ten-trial campaign on the guest: 80/80 trials passed. p50 latch after trigger: F10 102 ms, F5 8 ms, F1 314 ms, F3 285 ms, F6 618 ms. See [docs/results/campaign.json](docs/results/campaign.json) and [campaign.csv](docs/results/campaign.csv).
 - Seven scenarios recorded from the guest binaries are served by the replay build; the eighth (`rogue-process`) is the host recording, labelled as such in the console.
 - Portable core: 218 checks, 0 failures. Upstream AgIsoStack++ host suite: 935 of 935.
 - Console test suite: 28 tests across the NAME decoder, contrast tokens, store/reducer, replay timing, stale detection, chain verification and recording parser.

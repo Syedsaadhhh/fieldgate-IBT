@@ -29,13 +29,14 @@ export function EvidencePage() {
         <h1>Evidence, not adjectives.</h1>
         <p>
           Every intervention in this console is written to a sequenced SHA-256 chain. The campaign
-          below re-ran the host harness ten times per case and counted the outcomes from those
-          records. Host data is labelled host. No QNX result is claimed.
+          below re-ran the real binaries on the QNX 8.0 guest ten times per case and counted the
+          outcomes from those records. QNX data is labelled QNX; one host-recorded scenario stays
+          labelled host.
         </p>
         <div className="hero-chips">
           <span><BadgeCheck size={14} /> {campaign ? `${campaign.totals.passed}/${campaign.totals.trials} trials passed` : "Campaign pending"}</span>
           <span><ShieldCheck size={14} /> FieldGate behaviour (own software)</span>
-          <span><Cpu size={14} /> {campaign?.environment.target ?? "Host harness"}</span>
+          <span><Cpu size={14} /> {campaign?.environment.target ?? "QNX 8.0 guest"}</span>
         </div>
       </header>
 
@@ -56,7 +57,7 @@ export function EvidencePage() {
             <div className="empty-state">
               <ShieldAlert size={26} />
               <strong>No campaign artifact in this build</strong>
-              <span>Run <code>python3 scripts/evidence.py campaign</code> on the host harness.</span>
+              <span>Run <code>python3 scripts/qnx_evidence.py campaign</code> on the station.</span>
             </div>
           ) : (
             <div className="campaign-table" role="table" aria-label="Campaign results">
@@ -105,11 +106,16 @@ export function EvidencePage() {
 
           <article className={`proof-card ${qnx?.available ? "qnx-ok" : "qnx-blocked"}`}>
             <span className="micro">QNX 8.0</span>
-            <h2>{qnx?.available ? `QNX ${qnx.version}` : "Not claimed"}</h2>
+            <h2>{qnx?.available ? `QNX ${qnx.version} · on target` : "Not claimed"}</h2>
             {qnx?.available ? (
               <>
-                <strong className="big-metric">{qnx.upstream_passed ?? 0}<em>/{qnx.upstream_total ?? 0}</em></strong>
-                <p>AgIsoStack++ tests on the QNX guest.</p>
+                <p>{qnx.note}</p>
+                {qnx.upstream_total ? (
+                  <span className="source-line">
+                    {qnx.upstream_passed}/{qnx.upstream_total} upstream AgIsoStack++ tests on the guest.
+                  </span>
+                ) : null}
+                <span className="source-line">Binaries cross-compiled with SDP 8.0, run under QEMU/KVM as guest processes.</span>
               </>
             ) : (
               <>
@@ -179,9 +185,9 @@ export function EvidencePage() {
           <span className="section-label"><ShieldCheck size={15} /> Limits</span>
           <h2>Simulation, stated plainly.</h2>
           <p>
-            This is not a safety-certified product and not AEF TIM certified. Host numbers are
-            FieldGate's own behaviour on Linux. They are not a QNX performance measurement and not
-            an operating-system comparison. No real tractor was actuated.
+            This is not a safety-certified product and not AEF TIM certified. The numbers are
+            FieldGate's own behaviour on the QNX guest, using VirtualCAN. They are not a physical
+            CAN measurement and not an operating-system comparison. No real tractor was actuated.
           </p>
         </article>
       </section>

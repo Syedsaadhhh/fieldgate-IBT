@@ -33,9 +33,11 @@ export interface QnxEvidence {
   features?: { name: string; evidence: string; status: "verified" | "not run" }[];
 }
 
+import { withBase } from "./base";
+
 export async function fetchJson<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(path, { cache: "no-store" });
+    const response = await fetch(withBase(path), { cache: "no-store" });
     if (!response.ok) return null;
     return (await response.json()) as T;
   } catch {

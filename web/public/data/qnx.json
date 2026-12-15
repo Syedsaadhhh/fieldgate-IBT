@@ -1,0 +1,74 @@
+{
+  "available": true,
+  "version": "8.0 x86_64",
+  "note": "SDP 8.0 cross-compile; QEMU/KVM guest. Both processes ran as guest processes, the campaign ran ten times per case, and the replay files were recorded there.",
+  "upstream_passed": 0,
+  "upstream_total": 0,
+  "features": [
+    {
+      "name": "Guest process launch",
+      "evidence": "pidin lists fg-netd and fg-host-arbiter",
+      "status": "verified"
+    },
+    {
+      "name": "Speed command decode",
+      "evidence": "PGN 0xFD43 from NAME 0xa0008000afe00007",
+      "status": "verified"
+    },
+    {
+      "name": "Ramp clamp",
+      "evidence": "N0 stayed ACTIVE, 46 clamps, setpoint held at limit",
+      "status": "verified"
+    },
+    {
+      "name": "Overspeed latch",
+      "evidence": "F1 SAFE_STOP OVERSPEED, p50 314 ms, max 320 ms after trigger",
+      "status": "verified"
+    },
+    {
+      "name": "Silence timeout",
+      "evidence": "F3 SAFE_STOP TIMEOUT, p50 285 ms, max 291 ms after trigger",
+      "status": "verified"
+    },
+    {
+      "name": "Network process exit",
+      "evidence": "F5 SAFE_STOP NETD_DOWN, p50 8 ms, max 14 ms after trigger",
+      "status": "verified"
+    },
+    {
+      "name": "Unauthorized NAME",
+      "evidence": "F6 SAFE_STOP UNAUTHORIZED, p50 618 ms, max 626 ms after trigger",
+      "status": "verified"
+    },
+    {
+      "name": "Address identity change",
+      "evidence": "F10 SAFE_STOP IDENTITY, p50 102 ms, max 106 ms after trigger",
+      "status": "verified"
+    },
+    {
+      "name": "Hash chain verify on target",
+      "evidence": "fglog verify OK records=94 head=5f9585b6",
+      "status": "verified"
+    },
+    {
+      "name": "Log tamper detection",
+      "evidence": "10/10 edits rejected at the first changed seq",
+      "status": "verified"
+    },
+    {
+      "name": "Physical CAN / QNX io-sock",
+      "evidence": "VirtualCAN is in-process; no CAN controller exercised",
+      "status": "not run"
+    },
+    {
+      "name": "Upstream AgIsoStack++ suite on guest",
+      "evidence": "Host suite 935/935; full suite not executed inside the guest",
+      "status": "not run"
+    },
+    {
+      "name": "F7 unprivileged write",
+      "evidence": "Guest image has no privilege-drop helper",
+      "status": "not run"
+    }
+  ]
+}
