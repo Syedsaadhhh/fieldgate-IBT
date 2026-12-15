@@ -22,7 +22,7 @@ WORK = ROOT / "build" / "qnx-evidence"
 RESULTS = ROOT / "docs" / "results"
 RECORDINGS = ROOT / "web" / "public" / "recordings"
 SSH = ["ssh", "qnx"]
-SCP = ["scp", "-O", "qnx:"]
+SCP = ["scp", "-O"]
 
 CASES = [
     ("N0", "Nominal orchard pass", "ACTIVE, zero false stops"),
@@ -170,7 +170,7 @@ def campaign(repetitions: int) -> None:
     # F7 is not run on the guest: the image has no privilege-drop helper, so an
     # unprivileged write was not attempted. It stays visible as not run.
     cases.append({"id": "F7", "name": "Unprivileged setpoint write", "expected": "EACCES, speed unchanged",
-                  "trials": repetitions, "passed": 0, "not_run": True,
+                  "trials": 0, "passed": 0, "not_run": True,
                   "note": "No privilege-drop helper in the guest image; only the host harness ran this probe.",
                   "p50_ms": None, "p95_ms": None, "min_ms": None, "max_ms": None, "rows": []})
 
