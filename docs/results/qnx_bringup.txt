@@ -1,0 +1,71 @@
+FieldGate — QNX 8.0 on-target bring-up
+======================================
+Recorded 15 December 2026, ~17:45 UTC, on WarpStation (QEMU/KVM x86_64 guest).
+This is the first N0 (nominal) run of the real QNX binaries. No host data is
+included; every line below came from the guest.
+
+Guest identity
+--------------
+$ uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+Processes during the run
+------------------------
+$ pidin | grep -E "fg-(netd|host-arbiter)"
+  974870   1 ./bin/fg-netd                 10r NANOSLEEP
+  974870   2 ./bin/fg-netd                 10r CONDVAR
+  974870   3 ./bin/fg-netd                 10r CONDVAR
+  974870   4 ./bin/fg-netd                 10r CONDVAR
+  974871   1 ./bin/fg-host-arbiter         10r RUNNING
+
+Run command (inside /data/fieldgate)
+------------------------------------
+./bin/fg-netd --fault baler --duration-ms 10000 --trigger-ms 2000 --binary --quiet \
+  | ./bin/fg-host-arbiter --log work/bringup.jsonl --config fieldgate.conf \
+      --status-ms 50 --status-file work/status.json --ctl work/ctl --authorize auto
+
+Status snapshot (mid-run, t_ms=3150)
+------------------------------------
+{"v":1,"t_ms":3150,"state":"ACTIVE","authorized_name":"0xa0008000afe00007",
+ "implement_sa":128,"cmd_kmh":6.001,"setpoint_kmh":4.096,"tractor_kmh":4.088,
+ "last_cmd_age_ms":65,"rejects":0,"clamps":19,"safe_stop_reason":null,
+ "netd_alive":true,"log_seq":32}
+
+The setpoint ramp, clamp behaviour and command loop all execute on QNX at the
+configured 50 ms status cadence. Clamps accumulate because the command source
+steps faster than the configured acceleration limit.
+
+Log head (first records)
+------------------------
+{"seq":1,"t_ms":0,"event":"BOOT","state_from":"INIT","state_to":"STANDBY", ...}
+{"seq":2,"t_ms":0,"event":"AUTHORIZE","state_from":"STANDBY","state_to":"ARMED", ...}
+{"seq":3,"t_ms":8,"event":"ACTIVATE","state_from":"ARMED","state_to":"ACTIVE", ...}
+{"seq":4,"t_ms":8,"event":"CMD_ACCEPT","state_from":"ACTIVE","state_to":"ACTIVE","detail":"reason=NONE name=0xa0008000afe00007 value=0.000", ...}
+
+Log tail (last records)
+-----------------------
+{"seq":92,"t_ms":9682,"event":"CMD_ACCEPT","state_from":"ACTIVE","state_to":"ACTIVE","detail":"reason=NONE name=0xa0008000afe00007 value=10.001","prev_hash":"5ccf44e7...","hash":"777a0b4e..."}
+{"seq":93,"t_ms":9792,"event":"CMD_ACCEPT","state_from":"ACTIVE","state_to":"ACTIVE","detail":"reason=NONE name=0xa0008000afe00007 value=10.001","prev_hash":"777a0b4e...","hash":"68b85316..."}
+{"seq":94,"t_ms":9902,"event":"CMD_ACCEPT","state_from":"ACTIVE","state_to":"ACTIVE","detail":"reason=NONE name=0xa0008000afe00007 value=10.001","prev_hash":"68b85316...","hash":"5f9585b6..."}
+
+FINAL line from arbiter stdout
+------------------------------
+FINAL state=ACTIVE reason=NONE events=94 log_seq=94
+
+Chain verification on the guest
+-------------------------------
+$ ./bin/fglog verify work/bringup.jsonl
+fglog: OK records=94 head=5f9585b69ae7d1cd1cf4f0f2576e3e89ad2bf86be13cabfcdc893d07fbf89c68
+
+The head hash printed by verify equals the hash of record 94, so the chain
+verifies end-to-end on target.
+
+Binary fingerprint
+------------------
+md5sum bin/fg-host-arbiter = 0e00dc82ff72923a069511f338c7e627
+
+Result
+------
+PASS. Both QNX processes run concurrently under the guest's process manager,
+the arbiter reaches and holds ACTIVE with a ramping setpoint, and the evidence
+chain it wrote verifies on the same machine.

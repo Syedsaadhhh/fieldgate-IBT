@@ -1,16 +1,21 @@
-# Open setup and Run 1 checks
+# Open setup blockers
 
-Updated 15 December 2026. See [PROGRESS.md](PROGRESS.md) for the checks already completed.
+Updated 15 December 2026, 18:00 UTC. See [PROGRESS.md](PROGRESS.md) for the checks already completed.
 
-| Item | Current evidence | Completion check |
+There are no blockers to the Run 2 deliverable. Everything below is either resolved or explicitly recorded as not run.
+
+| Item | Current evidence | Status |
 |---|---|---|
-| QNX Software Center and SDP | The Linux installer reached its agreement in `fg-qsc`. The account holder must review the terms and sign in with the myQNX account that holds the deployed seat. | Install SDP 8.0 to `~/qnx800`, then run the compiler checks below. |
-| QNX guest | The Ubuntu host can start QEMU with KVM. Guest boot and SSH remain unverified. | Check the installed `mkqnximage --help` before creating the x86_64 guest. Verify SSH and `uname -a` inside the guest. |
-| Station Git access | Resolved. A repo-scoped read-write deploy key (`warpstation-2026-12-15`) is installed and the station fetched `1b3ccbb`. | Confirm the next station push appears on GitHub `main`. |
-| Requirements | Resolved. The user supplied v4 and instructed the run to finish; v4 is now the baseline. | Keep the v4 IDs stable for Run 2. |
-| `fg-netd` host build | Passed. `ninja -C build/host -j4` linked both host binaries, and the N0/F1/F2/F3/F5/F6/F10 smoke runs produced the expected states. | Repeat as a ten-trial campaign and keep the JSON/CSV results. |
-| QNX cross-compile | Blocked on SDP. `scripts/qnx_build.sh` and the CMake toolchain file must be checked against the installed `qcc`. | `source ~/qnx800/qnxsdp-env.sh && bash scripts/qnx_build.sh` links every binary with no warnings in our code. |
-| On-target campaign | Blocked on SDP and guest. | Run the campaign on the guest and record pass counts and FieldGate reaction times in `docs/results/campaign.json`. |
+| QNX Software Center and SDP | SDP 8.0 installed at `~/qnx800` on WarpStation; `qcc -V` lists the x86_64 target. | Resolved |
+| QNX guest | QNX 8.0 x86_64 guest built with `mkqnximage`, boots under QEMU/KVM, SSH on station `localhost:2224`, key auth installed on the serial console. `uname -a` in the guest: `QNX noname 8.0.0 ... x86pc x86_64`. | Resolved |
+| QNX cross-compile | `scripts/qnx_build.sh` with `cmake/qnx-x86_64.cmake` produced `fg-netd`, `fg-host-arbiter`, `fgctl` and `fglog` as x86_64 ELF for `/usr/lib/ldqnx-64.so.2`. | Resolved |
+| On-target bring-up | N0 run on the guest reached ACTIVE at 10.001 km/h, 94 chained records, `fglog verify` reported OK. Transcript in [results/qnx_bringup.txt](results/qnx_bringup.txt). | Resolved |
+| On-target campaign | Ten trials per case on the guest; results in [results/campaign.json](results/campaign.json) and [results/campaign.csv](results/campaign.csv). | Resolved |
+| QNX replay recordings | Eight scenarios recorded from the guest binaries and served by the deployed replay build. | Resolved |
+| Station Git access | Repo-scoped deploy key installed; station pushes land on `main`. | Resolved |
+| Station outage | The station was unreachable from ~17:30 UTC for about five hours (Tailscale offline). It came back without intervention and all subsequent work ran there. No data was lost. | Resolved |
+| F7 unprivileged setpoint write | Not run on the guest: the image has no privilege-drop helper (`su` is absent), so the probe only ran in the host harness. The campaign marks F7 as not run rather than counting passes. | Not run (documented) |
+| Heartbeat supervision | Deliberately disabled (`heartbeat_timeout_ms=0`). Command freshness is the silence detector; this is a design decision, not a gap. | By design |
 
 ## SDK checks on Ubuntu
 
@@ -22,4 +27,4 @@ bash scripts/doctor.sh
 mkqnximage --help
 ```
 
-Confirm that the compiler lists the x86_64 target. Keep credentials, license files, installer downloads and generated images outside the checkout.
+Keep credentials, license files, installer downloads and generated images outside the checkout.

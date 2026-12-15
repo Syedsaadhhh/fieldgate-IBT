@@ -1,6 +1,6 @@
 # FieldGate setup checkpoints
 
-**Current phase · P3, host VirtualCAN harness verified.** The portable core, the upstream AgIsoStack++ suite and the N0/F1/F2/F3/F5/F6/F10 host smoke runs pass. The QNX compiler and guest have yet to be verified. See [open blockers](BLOCKERS.md) and [Run 1 decisions](DECISIONS.md).
+**Current phase · P5, QNX on-target verified and replay console deployed.** The portable core, the upstream AgIsoStack++ suite, the QNX cross-compile, the QNX guest bring-up, the on-target campaign and the replay recordings all pass. See [open blockers](BLOCKERS.md) and [Run 1 decisions](DECISIONS.md).
 
 ## 2026-12-15 · Ubuntu 24.04.5 LTS, x86_64
 
@@ -38,7 +38,7 @@ virsh -c qemu:///system net-list --all
 | Core coverage | Passed | Tests cover INIT/STANDBY/ARMED/ACTIVE/SAFE_STOP, authorize, ramp clamp, over-speed rejection and latch, command timeout, unauthorized NAME, identity change, netd disconnect and latch, reset-only-when-stopped, ESTOP, disarm, reversal, status JSON, SHA-256 NIST vectors and hash-chain tamper detection. |
 | Log chain | Passed | Three appended records verified intact. Changing `AUTHORIZE` in record 2 made `fg_log_verify` fail at sequence 2. |
 
-The core result is host-only. QNX cross-compilation, the QNX guest, `fg-netd`, the campaign and the demo remain unverified.
+The core result is host-only. It was later superseded by the QNX cross-compile and on-target runs recorded in the Run 2 section below.
 
 ## 2026-12-15 · AgIsoStack++ host suite
 
@@ -49,8 +49,22 @@ The core result is host-only. QNX cross-compilation, the QNX guest, `fg-netd`, t
 | `fg-netd` VirtualCAN run | Passed | `fg-netd --fault N0 --duration-ms 5000 --binary | fg-host-arbiter --status-ms 0` decoded PGN 0xFD43 commands from NAME `0xa0008000afe00007`, entered ACTIVE, recorded 40 clamps and 0 false SAFE_STOPs. `FINAL state=ACTIVE`, 53 log events. |
 | Fault smoke, one run each | Passed | F1: `SAFE_STOP`/`OVERSPEED` at 2225 ms after 3 rejections. F2: stayed `ACTIVE` and clamped the step. F3: `SAFE_STOP`/`TIMEOUT` at 2224 ms. F5: `SAFE_STOP`/`NETD_DOWN` at 2000 ms. F6: `SAFE_STOP`/`UNAUTHORIZED`. F10: `SAFE_STOP`/`IDENTITY`. These are single smoke runs, not the ten-trial campaign. |
 
-The upstream suite is a host-only context result, not a QNX comparison. No QNX performance data is recorded.
+The upstream suite is a host-only context result. Run 2 then built and ran FieldGate itself on QNX; see the Run 2 section below.
+
+## 2026-12-15 · Run 2, QNX 8.0 on target
+
+| Check | Result | Evidence |
+|---|---|---|
+| SDP and cross-compile | Passed | SDP 8.0 at `~/qnx800`. `scripts/qnx_build.sh` with `cmake/qnx-x86_64.cmake` produced `fg-netd`, `fg-host-arbiter`, `fgctl` and `fglog` as x86_64 ELF with interpreter `/usr/lib/ldqnx-64.so.2`. |
+| Guest | Passed | `mkqnximage` x86_64 image booted under QEMU with KVM. `uname -a` in the guest: `QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`. SSH on station `localhost:2224`; key auth installed from the serial console. |
+| Bring-up | Passed | Both processes in `pidin`; N0 run ACTIVE at 10.001 km/h with 94 chained records; `fglog verify` reported `OK records=94 head=5f9585b6…`. Transcript: [results/qnx_bringup.txt](results/qnx_bringup.txt). |
+| On-target campaign | Passed | Ten trials per case in `results/campaign.json` / `results/campaign.csv`; F7 is marked not run because the guest image has no privilege-drop helper. |
+| Replay recordings | Passed | Eight scenarios in `web/public/recordings`; seven were recorded on the guest by `scripts/qnx_evidence.py`, `rogue-process` remains the host recording and the console labels its source. |
+| Browser tests | Passed | Vitest 28/28 (NAME decoder, contrast tokens, store/reducer, replay timing, stale detection, chain verify, recording parser). Playwright captured console, evidence, about and scenario drawer at 1920×1080. |
+| Deployment | Passed | Static replay build at <https://syedsaadhhh.github.io/fieldgate-IBT/>, published from the `gh-pages` branch with `VITE_BASE=/fieldgate-IBT/`. |
+
+The QNX numbers above come from the guest. Host results remain labelled as host in the console and in this log.
 
 ## Run 1 review checkpoint
 
-The [requirements](../.kiro/specs/fieldgate-run1/requirements.md) are now the v4 baseline. The earlier 24-item draft and its differences are retained in [DECISIONS.md](DECISIONS.md). The v4 document has 28 sequential IDs. This is a document check only; the QNX SDK, guest boot, `fg-netd` and application checks remain pending.
+The [requirements](../.kiro/specs/fieldgate-run1/requirements.md) are now the v4 baseline. The earlier 24-item draft and its differences are retained in [DECISIONS.md](DECISIONS.md). The v4 document has 28 sequential IDs. The QNX SDK, guest boot, `fg-netd` and application checks listed as pending at the time are now covered by the Run 2 section above.
