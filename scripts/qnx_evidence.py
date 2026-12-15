@@ -41,7 +41,6 @@ SCENARIOS = {
     "stranger-on-bus": ("F6", 12000, 6000),
     "address-hijack": ("F10", 12000, 6000),
     "overspeed": ("F1", 12000, 6000),
-    "rogue-process": ("baler", 10000, 2000),
     "log-tamper": ("baler", 12000, 2000),
 }
 
@@ -58,30 +57,24 @@ def remote(cmd: str, timeout: float = 120) -> subprocess.CompletedProcess:
     return subprocess.run(SSH + [cmd], capture_output=True, text=True, timeout=timeout)
 
 
-def fetch(tag: str, extra: tuple[str, ...] = ()) -> Path:
+def fetch(tag: str) -> Path:
     local = WORK / tag
     local.mkdir(parents=True, exist_ok=True)
     base = f"qnx:/data/fieldgate/work/{tag}"
-    names = ("log.jsonl", "stdout.txt", "status.json") + extra
     subprocess.run(
-        SCP + [f"{base}/{name}" for name in names] + [str(local)],
+        SCP + [f"{base}/log.jsonl", f"{base}/stdout.txt", f"{base}/status.json", str(local)],
         capture_output=True,
         text=True,
     )
     return local
 
 
-def trial(fault: str, duration_ms: int, trigger_ms: int, tag: str, poke: bool = False) -> dict:
+def trial(fault: str, duration_ms: int, trigger_ms: int, tag: str) -> dict:
     work = f"/data/fieldgate/work/{tag}"
     if (WORK / tag).exists():
         shutil.rmtree(WORK / tag)
-    poke_cmd = (
-        f"( sleep 1.5; ./bin/fgctl probe {work}/ctl > {work}/poke.txt 2>&1 ) & "
-        if poke else ""
-    )
     cmd = (
-        f"rm -rf {work} && mkdir -p {work} && cd /data/fieldgate && {poke_cmd}"
-        f"./bin/fg-netd "
+        f"rm -rf {work} && mkdir -p {work} && cd /data/fieldgate && ./bin/fg-netd "
         f"--fault {fault} --duration-ms {duration_ms} --trigger-ms {trigger_ms} --binary --quiet | "
         f"./bin/fg-host-arbiter --log {work}/log.jsonl --config fieldgate.conf "
         f"--status-ms 50 --status-file {work}/status.json --ctl {work}/ctl --authorize auto "
@@ -89,7 +82,7 @@ def trial(fault: str, duration_ms: int, trigger_ms: int, tag: str, poke: bool = 
     )
     started = time.time()
     remote(cmd, timeout=duration_ms / 1000 + 40)
-    local = fetch(tag, ("poke.txt",) if poke else ())
+    local = fetch(tag)
 
     statuses: list[dict] = []
     stdout = (local / "stdout.txt").read_text(errors="replace") if (local / "stdout.txt").exists() else ""
@@ -266,11 +259,7 @@ def recordings() -> None:
             existing[(entry["id"], entry["source"])] = entry
     for scenario, (fault, duration, trigger) in SCENARIOS.items():
         print(f"recording {scenario} ({fault}, {duration}ms)", flush=True)
-        poke = scenario == "rogue-process"
-        run = trial(fault, duration, trigger, f"rec-{scenario}", poke=poke)
-        if poke:
-            poke_path = WORK / f"rec-{scenario}" / "poke.txt"
-            print("  poke: " + (poke_path.read_text(errors="replace").strip() if poke_path.exists() else "no probe output"), flush=True)
+        run = trial(fault, duration, trigger, f"rec-{scenario}")
         tamper_seq = None
         if scenario == "log-tamper":
             lines = (WORK / f"rec-{scenario}" / "log.jsonl").read_text().splitlines()
