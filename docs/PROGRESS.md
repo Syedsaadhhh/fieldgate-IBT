@@ -21,4 +21,6 @@ echo quit | qemu-system-x86_64 -accel kvm -S -display none -monitor stdio
 virsh -c qemu:///system net-list --all
 ```
 
-The Run 1 requirements are a draft. The QNX SDK, guest and application checks still require separate verification.
+## Run 1 review checkpoint
+
+The [requirements draft](../.kiro/specs/fieldgate-run1/requirements.md) has 24 sequential IDs. A structural check verified a `shall` clause and case mapping in each row, with N0 and F1 through F9 represented. The draft now includes the Linux host test and fresh-clone gates, F3 command-timeout attribution, and F7 evidence requirements. These checks cover the document only. Requirements approval, the QNX SDK, guest boot and application checks remain pending.
