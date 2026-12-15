@@ -1,0 +1,900 @@
+{
+  "generated_at": "2026-12-15T18:00:54Z",
+  "label": "FieldGate behaviour (own software), QNX guest",
+  "repetitions": 10,
+  "environment": {
+    "os": "QNX 8.0",
+    "release": "QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "machine": "x86_64",
+    "transport": "AgIsoStack++ VirtualCAN, in-process simulation",
+    "target": "QNX 8.0 QEMU x86_64 guest"
+  },
+  "commit": "27e13ed",
+  "dirty": true,
+  "qnx": {
+    "uname": "QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "guest": "qnx",
+    "image": "mkqnximage qemu x86_64"
+  },
+  "upstream": {
+    "name": "AgIsoStack++",
+    "target": "QNX 8.0",
+    "passed": 0,
+    "total": 0,
+    "note": "Upstream suite not run on the guest in this window; host result is separate."
+  },
+  "cases": [
+    {
+      "id": "N0",
+      "name": "Nominal orchard pass",
+      "expected": "ACTIVE, zero false stops",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": null,
+      "p95_ms": null,
+      "min_ms": null,
+      "max_ms": null,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.14
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.14
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.14
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.03
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.14
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.13
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.14
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.13
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.04
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE",
+          "seconds": 6.14
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "name": "Overspeed command",
+      "expected": "SAFE_STOP / OVERSPEED",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": 314.0,
+      "p95_ms": 320.0,
+      "min_ms": 305.0,
+      "max_ms": 320.0,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 308,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.04
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 314,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.14
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 314,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.15
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 319,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.14
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 315,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.14
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 313,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.05
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 315,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.14
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 305,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.04
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 320,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.17
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "OVERSPEED",
+          "latency_ms": 315,
+          "log_seq": 50,
+          "note": "final=SAFE_STOP reason=OVERSPEED",
+          "seconds": 6.14
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "name": "Ramp step",
+      "expected": "ACTIVE, clamps only",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": null,
+      "p95_ms": null,
+      "min_ms": null,
+      "max_ms": null,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.14
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.13
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.14
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.13
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.13
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.14
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.13
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.14
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.14
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "ACTIVE",
+          "reason": null,
+          "latency_ms": null,
+          "log_seq": 49,
+          "note": "final=ACTIVE clamps=46",
+          "seconds": 6.14
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "name": "Implement silence",
+      "expected": "SAFE_STOP / TIMEOUT",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": 285.0,
+      "p95_ms": 291.0,
+      "min_ms": 240.0,
+      "max_ms": 291.0,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 285,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.04
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 285,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.04
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 286,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.03
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 291,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.03
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 285,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.04
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 285,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.14
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 286,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.08
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 245,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.49
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 249,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.42
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "TIMEOUT",
+          "latency_ms": 240,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=TIMEOUT",
+          "seconds": 6.32
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "name": "Network process exit",
+      "expected": "SAFE_STOP / NETD_DOWN",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": 8.0,
+      "p95_ms": 14.0,
+      "min_ms": 1.0,
+      "max_ms": 14.0,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 14,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.65
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 8,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.24
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 5,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.08
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 3,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.18
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 4,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.02
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 10,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.31
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 9,
+          "log_seq": 23,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.21
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 10,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.08
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 9,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.05
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "NETD_DOWN",
+          "latency_ms": 1,
+          "log_seq": 24,
+          "note": "final=SAFE_STOP reason=NETD_DOWN",
+          "seconds": 3.15
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "name": "Unauthorized implement",
+      "expected": "SAFE_STOP / UNAUTHORIZED",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": 618.0,
+      "p95_ms": 626.0,
+      "min_ms": 616.0,
+      "max_ms": 626.0,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 626,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.3
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 625,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.22
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 624,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.08
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 620,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.34
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 618,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.15
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 616,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.12
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 617,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.12
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 619,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.12
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 618,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.12
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "UNAUTHORIZED",
+          "latency_ms": 618,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=UNAUTHORIZED",
+          "seconds": 6.12
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "name": "Address identity change",
+      "expected": "SAFE_STOP / IDENTITY",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": 102.0,
+      "p95_ms": 106.0,
+      "min_ms": 102.0,
+      "max_ms": 106.0,
+      "rows": [
+        {
+          "trial": 1,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.12
+        },
+        {
+          "trial": 2,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.13
+        },
+        {
+          "trial": 3,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.12
+        },
+        {
+          "trial": 4,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.12
+        },
+        {
+          "trial": 5,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.12
+        },
+        {
+          "trial": 6,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.12
+        },
+        {
+          "trial": 7,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 106,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.13
+        },
+        {
+          "trial": 8,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 104,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.13
+        },
+        {
+          "trial": 9,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.13
+        },
+        {
+          "trial": 10,
+          "passed": true,
+          "final_state": "SAFE_STOP",
+          "reason": "IDENTITY",
+          "latency_ms": 102,
+          "log_seq": 75,
+          "note": "final=SAFE_STOP reason=IDENTITY",
+          "seconds": 6.12
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "name": "Unprivileged setpoint write",
+      "expected": "EACCES, speed unchanged",
+      "trials": 0,
+      "passed": 0,
+      "not_run": true,
+      "note": "No privilege-drop helper in the guest image; only the host harness ran this probe.",
+      "p50_ms": null,
+      "p95_ms": null,
+      "min_ms": null,
+      "max_ms": null,
+      "rows": []
+    },
+    {
+      "id": "F9",
+      "name": "Log tamper detection",
+      "expected": "verify FAIL at first edited seq",
+      "trials": 10,
+      "passed": 10,
+      "p50_ms": null,
+      "p95_ms": null,
+      "min_ms": null,
+      "max_ms": null,
+      "rows": [
+        {
+          "n": 1,
+          "passed": true,
+          "note": "fglog: FAIL seq=4 reason=record 4 hash mismatch"
+        },
+        {
+          "n": 2,
+          "passed": true,
+          "note": "fglog: FAIL seq=7 reason=record 7 hash mismatch"
+        },
+        {
+          "n": 3,
+          "passed": true,
+          "note": "fglog: FAIL seq=10 reason=record 10 hash mismatch"
+        },
+        {
+          "n": 4,
+          "passed": true,
+          "note": "fglog: FAIL seq=13 reason=record 13 hash mismatch"
+        },
+        {
+          "n": 5,
+          "passed": true,
+          "note": "fglog: FAIL seq=16 reason=record 16 hash mismatch"
+        },
+        {
+          "n": 6,
+          "passed": true,
+          "note": "fglog: FAIL seq=19 reason=record 19 hash mismatch"
+        },
+        {
+          "n": 7,
+          "passed": true,
+          "note": "fglog: FAIL seq=22 reason=record 22 hash mismatch"
+        },
+        {
+          "n": 8,
+          "passed": true,
+          "note": "fglog: FAIL seq=25 reason=record 25 hash mismatch"
+        },
+        {
+          "n": 9,
+          "passed": true,
+          "note": "fglog: FAIL seq=28 reason=record 28 hash mismatch"
+        },
+        {
+          "n": 10,
+          "passed": true,
+          "note": "fglog: FAIL seq=31 reason=record 31 hash mismatch"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "trials": 80,
+    "passed": 80
+  }
+}
