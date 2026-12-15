@@ -60,9 +60,12 @@ def remote(cmd: str, timeout: float = 120) -> subprocess.CompletedProcess:
 def fetch(tag: str) -> Path:
     local = WORK / tag
     local.mkdir(parents=True, exist_ok=True)
-    for name in ("log.jsonl", "stdout.txt", "status.json"):
-        subprocess.run(SCP + [f"qnx:/data/fieldgate/work/{tag}/{name}", str(local / name)],
-                       capture_output=True, text=True)
+    base = f"qnx:/data/fieldgate/work/{tag}"
+    subprocess.run(
+        SCP + [f"{base}/log.jsonl", f"{base}/stdout.txt", f"{base}/status.json", str(local)],
+        capture_output=True,
+        text=True,
+    )
     return local
 
 
@@ -70,9 +73,8 @@ def trial(fault: str, duration_ms: int, trigger_ms: int, tag: str) -> dict:
     work = f"/data/fieldgate/work/{tag}"
     if (WORK / tag).exists():
         shutil.rmtree(WORK / tag)
-    remote(f"rm -rf {work} && mkdir -p {work} && /data/fieldgate/bin/fgctl reset {work}/ctl 2>/dev/null; true")
     cmd = (
-        "cd /data/fieldgate && ./bin/fg-netd "
+        f"rm -rf {work} && mkdir -p {work} && cd /data/fieldgate && ./bin/fg-netd "
         f"--fault {fault} --duration-ms {duration_ms} --trigger-ms {trigger_ms} --binary --quiet | "
         f"./bin/fg-host-arbiter --log {work}/log.jsonl --config fieldgate.conf "
         f"--status-ms 50 --status-file {work}/status.json --ctl {work}/ctl --authorize auto "
