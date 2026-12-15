@@ -10,6 +10,7 @@
 | Guest networking | Host ready | A fresh group context could run `virsh -c qemu:///system net-list --all`. The default network was active, persistent and set to autostart. The original terminal still lacked libvirt permissions. |
 | Preflight fixtures | Passed locally | `bash scripts/test_doctor.sh` passed 11 mock cases under Git Bash. |
 | License assignment | Deployed | myQNX License Manager showed the SDP 8.0 Non-Commercial seat as Deployed to the signed-in account. Software Center activation on Ubuntu remains a separate check. |
+| Linux installer | Verified on Windows | `bash scripts/verify_qsc.sh /e/fieldgate-setup/qnx-setup-2.0.4-202501021438-linux.run` matched the [published](https://www.qnx.com/download/feature.html?programid=79441) 104701288 bytes and MD5. The copy on E: also matched the original SHA-256. Keep this installer outside Git. |
 | Laptop key | Configured | The single Ed25519 fingerprint on the station matched the laptop. `authorized_keys` had mode 600 and a source restriction to the laptop's Tailscale IPv4. `bash scripts/test_authorize_laptop.sh` passed locally with disposable keys. |
 
 To repeat the host checks after a fresh login, run these as the desktop user.
