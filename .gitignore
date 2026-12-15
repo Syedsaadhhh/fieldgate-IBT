@@ -16,6 +16,11 @@ build/
 /out/
 out/
 /build-*.log
+/web/node_modules/
+web/node_modules/
+/web/dist/
+web/dist/
+*.tsbuildinfo
 /qnxsoftwarecenter/
 qnx_env.ini
 *.qnxlicense
