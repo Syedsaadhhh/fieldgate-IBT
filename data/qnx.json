@@ -62,7 +62,7 @@
     },
     {
       "name": "Upstream AgIsoStack++ suite on guest",
-      "evidence": "Host suite 935/935; full suite not executed inside the guest",
+      "evidence": "Suite cross-links for QNX; guest run passed 214 tests then hit a memory fault, so no full guest pass is claimed",
       "status": "not run"
     },
     {
