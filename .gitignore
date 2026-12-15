@@ -12,7 +12,10 @@ qnx-setup-*.run
 *.qcow
 *.bundle
 /build/
+build/
 /out/
+out/
+/build-*.log
 /qnxsoftwarecenter/
 qnx_env.ini
 *.qnxlicense

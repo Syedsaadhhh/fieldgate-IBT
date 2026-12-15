@@ -1,6 +1,6 @@
 # FieldGate setup checkpoints
 
-**Current phase · P0, build station and requirements review.** The Ubuntu checkout is usable over SSH. The QNX compiler and guest have yet to be verified. See [open blockers](BLOCKERS.md) and the [Run 1 scope comparison](DECISIONS.md).
+**Current phase · P2, portable core verified on the host.** The Ubuntu checkout builds and tests the C11 decision core. The QNX compiler and guest have yet to be verified. See [open blockers](BLOCKERS.md) and [Run 1 decisions](DECISIONS.md).
 
 ## 2026-12-15 · Ubuntu 24.04.5 LTS, x86_64
 
@@ -27,6 +27,19 @@ echo quit | qemu-system-x86_64 -accel kvm -S -display none -monitor stdio
 virsh -c qemu:///system net-list --all
 ```
 
+## 2026-12-15 · Run 1 host implementation
+
+| Check | Result | Evidence |
+|---|---|---|
+| Scope baseline | Adopted | The user supplied `kiro_run1_MEGA_autonomous.md` v4 and instructed the run to finish. The [requirements](../.kiro/specs/fieldgate-run1/requirements.md) now use v4: VirtualCAN, F10, ten-trial campaign, `reject_limit=3`. |
+| Station Git push | Passed | Added a repo-scoped read-write deploy key (`warpstation-2026-12-15`). `git fetch origin` advanced the station from `9fbe1c6` to `1b3ccbb`. |
+| AgIsoStack++ submodule | Cloned | `git submodule add --depth 1 https://github.com/Open-Agriculture/AgIsoStack-plus-plus third_party/AgIsoStack-plus-plus` exited 0 on Ubuntu. |
+| Portable core | Passed | `make -C core test` on Ubuntu 24.04 with GCC 13.3.0: `217 checks, 0 failures`, flags `-std=c11 -Wall -Wextra -Werror -pedantic`. |
+| Core coverage | Passed | Tests cover INIT/STANDBY/ARMED/ACTIVE/SAFE_STOP, authorize, ramp clamp, over-speed rejection and latch, command timeout, unauthorized NAME, identity change, netd disconnect and latch, reset-only-when-stopped, ESTOP, disarm, reversal, status JSON, SHA-256 NIST vectors and hash-chain tamper detection. |
+| Log chain | Passed | Three appended records verified intact. Changing `AUTHORIZE` in record 2 made `fg_log_verify` fail at sequence 2. |
+
+The core result is host-only. QNX cross-compilation, the QNX guest, `fg-netd`, the campaign and the demo remain unverified.
+
 ## Run 1 review checkpoint
 
-The [requirements draft](../.kiro/specs/fieldgate-run1/requirements.md) has 24 sequential IDs. A structural check verified a `shall` clause and case mapping in each row, with N0 and F1 through F9 represented. The draft now includes the Linux host test and fresh-clone gates, F3 command-timeout attribution, and F7 evidence requirements. These checks cover the document only. Requirements approval, the QNX SDK, guest boot and application checks remain pending.
+The [requirements](../.kiro/specs/fieldgate-run1/requirements.md) are now the v4 baseline. The earlier 24-item draft and its differences are retained in [DECISIONS.md](DECISIONS.md). The v4 document has 28 sequential IDs. This is a document check only; the QNX SDK, guest boot, `fg-netd` and application checks remain pending.
