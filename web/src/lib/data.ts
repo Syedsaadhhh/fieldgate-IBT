@@ -1,15 +1,16 @@
 import type { Recording, RecordingIndexEntry } from "./recording";
 import { parseRecording } from "./recording";
+import { withBase } from "./base";
 
 export async function fetchIndex(): Promise<RecordingIndexEntry[]> {
-  const response = await fetch("/recordings/index.json", { cache: "no-store" });
+  const response = await fetch(withBase("/recordings/index.json"), { cache: "no-store" });
   if (!response.ok) throw new Error("recording index unavailable");
   const data = (await response.json()) as { recordings: RecordingIndexEntry[] };
   return data.recordings;
 }
 
 export async function fetchRecording(entry: RecordingIndexEntry): Promise<Recording> {
-  const response = await fetch(`/recordings/${entry.file}`, { cache: "no-store" });
+  const response = await fetch(withBase(`/recordings/${entry.file}`), { cache: "no-store" });
   if (!response.ok) throw new Error(`recording ${entry.file} unavailable`);
   return parseRecording(await response.text());
 }

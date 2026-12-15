@@ -1280,7 +1280,7 @@ kbd {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: var(--alarm);
+  color: var(--alarm-text);
 }
 
 .split-head svg {
@@ -1600,7 +1600,7 @@ kbd {
 }
 
 .link-bad {
-  color: var(--alarm);
+  color: var(--alarm-text);
 }
 
 .log-empty {

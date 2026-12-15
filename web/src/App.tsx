@@ -4,9 +4,16 @@ import { Footer } from "./components/Footer";
 import { ConsolePage } from "./pages/Console";
 import { EvidencePage } from "./pages/Evidence";
 import { AboutPage } from "./pages/About";
+import { BASE } from "./lib/base";
+
+function stripBase(pathname: string): string {
+  let path = pathname;
+  if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length);
+  return path.replace(/\/+$/, "") || "/";
+}
 
 function route(): string {
-  return location.pathname.replace(/\/+$/, "") || "/";
+  return stripBase(location.pathname);
 }
 
 export function App() {
@@ -21,7 +28,7 @@ export function App() {
 
   const openScenarios = () => {
     if (current !== "/") {
-      history.pushState({}, "", "/");
+      history.pushState({}, "", `${BASE}/`);
       setCurrent("/");
       window.setTimeout(() => setDrawer(true), 0);
     } else {

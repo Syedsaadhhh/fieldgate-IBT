@@ -60,13 +60,14 @@ describe("design tokens", () => {
   });
 
   it("meets AA for every state colour used as text", () => {
-    for (const state of ["neutral", "active", "advisory", "alarm", "alarm-text", "info"]) {
+    for (const state of ["neutral", "active", "advisory", "alarm-text", "info"]) {
       expect(contrast(token(state), token("surface"))).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token(state), token("bg"))).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it("keeps 3:1 for state colours that are only used as boundaries", () => {
-    expect(contrast(token("border-strong"), token("surface"))).toBeGreaterThanOrEqual(3);
+  it("keeps the alarm fill visible against both surfaces", () => {
+    expect(contrast(token("alarm"), token("surface"))).toBeGreaterThanOrEqual(3);
+    expect(contrast(token("alarm"), token("bg"))).toBeGreaterThanOrEqual(3);
   });
 });
